@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scentist Studio · 香学家</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #473532;
+      --ink-deep: #140502;
+      --muted: #967a74;
+      --eyebrow: #b0928e;
+      --accent: #7f5c57;
+      --accent-hover: #6a4d49;
+      --rose-glass: rgba(241, 216, 220, 0.78);
+      --card-bg: rgba(255, 255, 255, 0.42);
+      --card-border: rgba(255, 255, 255, 0.72);
+      --shadow: 0 22px 48px rgba(93, 60, 57, 0.12);
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --radius-pill: 9999px;
+    }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      color: var(--ink);
+      background: #fff;
+      overflow-x: hidden;
+    }
+    .font-serif { font-family: 'Noto Serif SC', serif; }
+
+    /* Ambient orbs — same as PhoneShell */
+    .scene {
+      min-height: 100vh;
+      position: relative;
+      isolation: isolate;
+    }
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.85;
+    }
+    .orb-1 { top: -112px; left: -15%; width: 420px; height: 420px; background: rgba(243, 207, 212, 0.55); }
+    .orb-2 { right: -10%; top: 120px; width: 480px; height: 360px; background: rgba(241, 226, 201, 0.7); }
+    .orb-3 { bottom: 40px; left: 20%; width: 320px; height: 320px; background: rgba(247, 221, 225, 0.45); }
+
+    .glass {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: var(--shadow);
+    }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: var(--radius-lg);
+      padding: 40px 36px;
+    }
+    .login-card .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.34em;
+      color: var(--eyebrow);
+      text-transform: uppercase;
+    }
+    .login-card h1 {
+      margin-top: 8px;
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+    .login-card .sub {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .field { margin-top: 24px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--eyebrow);
+      margin-bottom: 8px;
+    }
+    .field input {
+      width: 100%;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.8);
+      background: rgba(255,255,255,0.5);
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      transition: box-shadow 0.2s;
+    }
+    .field input:focus {
+      box-shadow: 0 0 0 2px rgba(127, 92, 87, 0.25);
+    }
+    .btn-primary {
+      margin-top: 28px;
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #fff;
+      padding: 14px;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      box-shadow: 0 14px 26px rgba(105, 69, 65, 0.22);
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .err-msg {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #b98586;
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+    .curator-tag {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--eyebrow);
+    }
+
+    /* Studio shell */
+    .studio {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.28);
+      backdrop-filter: blur(20px);
+    }
+    .brand-block .eyebrow { font-size: 10px; letter-spacing: 0.34em; color: var(--eyebrow); }
+    .brand-block h2 {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+    .brand-block .studio-label {
+      margin-top: 2px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+    }
+    .nav-list { margin-top: 36px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 12px 16px;
+      background: transparent;
+      color: #a38680;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.35); color: var(--ink); }
+    .nav-btn.active {
+      background: var(--rose-glass);
+      color: #5a403d;
+      font-weight: 500;
+    }
+    .nav-btn svg { flex-shrink: 0; }
+    .sidebar-foot {
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.45);
+    }
+    .operator-chip {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .btn-ghost {
+      margin-top: 12px;
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.65);
+      border-radius: var(--radius-pill);
+      background: rgba(255,255,255,0.3);
+      padding: 10px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--eyebrow);
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.5); }
+
+    .main {
+      flex: 1;
+      padding: 32px 36px 48px;
+      overflow: auto;
+      min-width: 0;
+    }
+    .page-head { margin-bottom: 28px; }
+    .page-head .eyebrow { font-size: 11px; letter-spacing: 0.28em; color: var(--eyebrow); }
+    .page-head h1 {
+      margin-top: 6px;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    /* Stats grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+    }
+    .stat-card {
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+    .stat-card .lbl { font-size: 11px; letter-spacing: 0.18em; color: var(--eyebrow); }
+    .stat-card .val {
+      margin-top: 10px;
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .stat-card.compact .val { font-size: 26px; }
+
+    .brief-banner {
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, rgba(241,216,220,0.55), rgba(234,208,173,0.35));
+    }
+    .brief-banner .brief-eyebrow { font-size: 10px; letter-spacing: 0.28em; color: var(--eyebrow); }
+    .brief-banner .brief-text {
+      margin-top: 10px; font-size: 14px; line-height: 1.7; letter-spacing: 0.06em; color: #5f4945;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 960px) { .dash-grid { grid-template-columns: 1fr; } }
+
+    .note-bar-row { margin-bottom: 14px; }
+    .note-bar-meta {
+      display: flex; justify-content: space-between; margin-bottom: 6px;
+      font-size: 12px; letter-spacing: 0.08em;
+    }
+    .note-bar-meta .tag-name { color: var(--ink); font-weight: 500; }
+    .note-bar-meta .tag-pct { color: var(--muted); }
+    .note-bar-track {
+      height: 8px; border-radius: 9999px; background: rgba(255,255,255,0.45); overflow: hidden;
+    }
+    .note-bar-fill {
+      height: 100%; border-radius: 9999px;
+      background: linear-gradient(90deg, #e8c4c8, #ead0ad);
+    }
+
+    .inbox-item {
+      display: flex; gap: 14px; align-items: flex-start;
+      padding: 14px 0; border-bottom: 1px solid rgba(127,92,87,0.08);
+      cursor: pointer;
+    }
+    .inbox-item:last-child { border-bottom: none; }
+    .inbox-dot {
+      width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; letter-spacing: 0.06em; color: #59413e;
+      background: rgba(241,216,220,0.65);
+    }
+    .inbox-dot.ship { background: rgba(234,208,173,0.55); }
+    .inbox-dot.care { background: rgba(185,133,134,0.25); color: #7f5c57; }
+    .inbox-title { font-size: 13px; font-weight: 500; letter-spacing: 0.06em; }
+    .inbox-detail { margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+    .flow-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .flow-pill {
+      border-radius: var(--radius-pill); padding: 8px 14px;
+      border: 1px solid rgba(255,255,255,0.65);
+      background: rgba(255,255,255,0.35); font-size: 12px; letter-spacing: 0.08em;
+    }
+    .flow-pill strong { color: var(--accent); margin-left: 6px; }
+
+    .whisper-card, .longing-row {
+      padding: 12px 0; border-bottom: 1px solid rgba(127,92,87,0.08);
+    }
+    .whisper-card:last-child, .longing-row:last-child { border-bottom: none; }
+    .whisper-meta { font-size: 11px; color: var(--eyebrow); letter-spacing: 0.1em; }
+    .whisper-body { margin-top: 6px; font-size: 13px; line-height: 1.55; color: #5f4945; }
+    .longing-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .longing-score {
+      font-family: 'Noto Serif SC', serif; font-size: 18px; color: var(--accent);
+    }
+
+    .mini-list { margin-top: 8px; }
+    .mini-order {
+      display: flex; justify-content: space-between; gap: 12px;
+      padding: 10px 0; font-size: 12px; border-bottom: 1px solid rgba(127,92,87,0.06);
+    }
+    .mini-order:last-child { border-bottom: none; }
+
+    /* Table card */
+    .panel {
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 20px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .panel-head h3 { font-size: 18px; letter-spacing: 0.06em; }
+    .btn-sm {
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 18px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+    }
+    .btn-sm.outline {
+      background: rgba(255,255,255,0.45);
+      color: var(--accent);
+      border: 1px solid rgba(127,92,87,0.3);
+    }
+    .btn-sm.danger { background: #b98586; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--eyebrow);
+      font-weight: 500;
+      border-bottom: 1px solid rgba(127,92,87,0.12);
+    }
+    td {
+      padding: 14px 12px;
+      border-bottom: 1px solid rgba(127,92,87,0.08);
+      color: var(--ink);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    td.actions {
+      vertical-align: middle;
+      white-space: nowrap;
+      width: 1%;
+      text-align: right;
+    }
+    td.cell-product {
+      min-width: 220px;
+    }
+    .product-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .product-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.35;
+    }
+    .product-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .product-meta .brand {
+      font-size: 11px;
+      color: var(--eyebrow);
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .tag {
+      display: inline-block;
+      border-radius: var(--radius-pill);
+      padding: 4px 12px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      background: rgba(241,216,220,0.6);
+      color: #59413e;
+    }
+    .tag.gold { background: rgba(234,208,173,0.5); color: #6a5040; }
+    .tag.muted { background: rgba(255,255,255,0.5); color: var(--muted); }
+    .tone-dot {
+      width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px;
+    }
+    .tone-dot.rose { background: linear-gradient(135deg, #f6dcdf, #e8c4c8); }
+    .tone-dot.gold { background: linear-gradient(135deg, #ead0ad, #d4b896); }
+
+    .actions { white-space: nowrap; }
+    .link-btn {
+      border: none; background: none; color: var(--accent);
+      font-size: 12px; letter-spacing: 0.06em; cursor: pointer; text-decoration: underline;
+      padding: 0; line-height: 1.4; white-space: nowrap;
+    }
+
+    /* Modal */
+    .overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(71, 53, 50, 0.25);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .modal {
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      border-radius: var(--radius-lg); padding: 28px;
+    }
+    .modal h3 { font-size: 20px; letter-spacing: 0.06em; margin-bottom: 20px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-grid label { display: block; font-size: 10px; letter-spacing: 0.16em; color: var(--eyebrow); margin-bottom: 6px; }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      width: 100%; border-radius: 14px; border: 1px solid rgba(255,255,255,0.75);
+      background: rgba(255,255,255,0.55); padding: 10px 12px; font-size: 13px; color: var(--ink);
+    }
+    .form-grid textarea { min-height: 72px; resize: vertical; }
+
+    .img-preview {
+      width: 88px;
+      height: 88px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .img-preview.lg {
+      width: 120px;
+      height: 120px;
+    }
+
+    .thumb-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .thumb-cell {
+      width: 72px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--eyebrow);
+    }
+
+    .thumb-cell img {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .table-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .member-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      object-fit: cover;
+      display: block;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(241, 216, 220, 0.45);
+    }
+    .member-avatar-empty {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .modal-actions { margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end; }
+
+    .loading {
+      text-align: center; padding: 48px; color: var(--eyebrow);
+      font-size: 13px; letter-spacing: 0.12em;
+    }
+    .empty { text-align: center; padding: 32px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 768px) {
+      .studio { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.5); }
+      .nav-list { flex-direction: row; flex-wrap: wrap; margin-top: 16px; }
+      .main { padding: 20px 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="scene">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+
+      <!-- Login -->
+      <div v-if="!token" class="login-wrap">
+        <div class="login-card glass">
+          <p class="eyebrow">香学家</p>
+          <h1 class="font-serif">Scentist Studio</h1>
+          <p class="sub">奈奈 · 运营工作台</p>
+          <div class="field">
+            <label>OPERATOR</label>
+            <input v-model="loginForm.username" placeholder="管理员账号" @keyup.enter="doLogin" />
+          </div>
+          <div class="field">
+            <label>PASSWORD</label>
+            <input v-model="loginForm.password" type="password" placeholder="密码" @keyup.enter="doLogin" />
+          </div>
+          <button class="btn-primary" :disabled="loading" @click="doLogin">
+            {{ loading ? '登录中…' : '进入 Studio' }}
+          </button>
+          <p v-if="error" class="err-msg">{{ error }}</p>
+          <p class="curator-tag">Scentist · 由奈奈臻选维护</p>
+        </div>
+      </div>
+
+      <!-- Studio -->
+      <div v-else class="studio">
+        <aside class="sidebar">
+          <div class="brand-block">
+            <p class="eyebrow">香学家</p>
+            <h2 class="font-serif">Scentist</h2>
+            <p class="studio-label">Studio Console</p>
+          </div>
+          <nav class="nav-list">
+            <button
+              v-for="item in navItems"
+              :key="item.id"
+              :class="['nav-btn', page === item.id ? 'active' : '']"
+              @click="switchPage(item.id)"
+            >
+              <span v-html="item.icon"></span>
+              {{ item.label }}
+            </button>
+          </nav>
+          <div class="sidebar-foot">
+            <p class="operator-chip">{{ operator?.username || 'admin' }}</p>
+            <button class="btn-ghost" @click="logout">退出 Studio</button>
+          </div>
+        </aside>
+
+        <main class="main">
+          <!-- Overview -->
+          <section v-if="page === 'overview'">
+            <header class="page-head">
+              <p class="eyebrow">ATELIER PULSE</p>
+              <h1 class="font-serif">调香台总览</h1>
+            </header>
+            <template v-if="overview">
+              <div class="glass brief-banner">
+                <p class="brief-eyebrow">奈奈 · 今日策展简报</p>
+                <p class="brief-text">{{ overview.atelier_brief }}</p>
+              </div>
+
+              <div class="stats-grid">
+                <div class="glass stat-card compact">
+                  <p class="lbl">香气档案</p>
+                  <p class="val font-serif">{{ overview.pulse.members }}</p>
+                </div>
+                <div class="glass stat-card compact">
+                  <p class="lbl">馆藏香氛</p>
+                  <p class="val font-serif">{{ overview.pulse.fragrances }}</p>
+                </div>
+                <div class="glass stat-card compact">
+                  <p class="lbl">累计试香</p>
+                  <p class="val font-serif">{{ overview.pulse.trial_sessions }}</p>
+                </div>
+                <div class="glass stat-card compact">
+                  <p class="lbl">心愿收藏</p>
+                  <p class="val font-serif">{{ overview.pulse.wishes }}</p>
+                </div>
+                <div class="glass stat-card compact">
+                  <p class="lbl">香单总数</p>
+                  <p class="val font-serif">{{ overview.pulse.orders }}</p>
+                </div>
+                <div class="glass stat-card compact">
+                  <p class="lbl">待履约</p>
+                  <p class="val font-serif">{{ overview.pulse.pending_fulfillment }}</p>
+                </div>
+                <div class="glass stat-card compact">
+                  <p class="lbl">香气申诉</p>
+                  <p class="val font-serif">{{ overview.pulse.open_care }}</p>
+                </div>
+                <div class="glass stat-card compact">
+                  <p class="lbl">香氛卡池</p>
+                  <p class="val font-serif">¥{{ overview.pulse.wallet_pool_yuan }}</p>
+                </div>
+              </div>
+
+              <div class="dash-grid">
+                <div class="glass panel">
+                  <div class="panel-head" style="margin-bottom:12px">
+                    <h3 class="font-serif">香调地图</h3>
+                    <span class="tag">馆藏分布</span>
+                  </div>
+                  <div v-if="overview.note_map.length">
+                    <div v-for="n in overview.note_map" :key="n.tag" class="note-bar-row">
+                      <div class="note-bar-meta">
+                        <span class="tag-name">{{ n.tag }}</span>
+                        <span class="tag-pct">{{ n.count }} 款 · {{ n.pct }}%</span>
+                      </div>
+                      <div class="note-bar-track">
+                        <div class="note-bar-fill" :style="{ width: n.pct + '%' }"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <p v-else class="empty">暂无香调数据</p>
+                  <div class="flow-pills" v-if="overview.scent_flow.length">
+                    <span v-for="f in overview.scent_flow" :key="f.phase" class="flow-pill">
+                      {{ f.label }}<strong>{{ f.count }}</strong>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="glass panel">
+                  <div class="panel-head" style="margin-bottom:4px">
+                    <h3 class="font-serif">策展待办</h3>
+                    <span class="tag gold">Inbox</span>
+                  </div>
+                  <div
+                    v-for="item in overview.curator_inbox"
+                    :key="item.id"
+                    class="inbox-item"
+                    @click="goCuratorTask(item.page)"
+                  >
+                    <div :class="['inbox-dot', item.kind]">{{ item.kind === 'care' ? '诉' : item.kind === 'ship' ? '单' : '策' }}</div>
+                    <div>
+                      <p class="inbox-title">{{ item.title }}</p>
+                      <p class="inbox-detail">{{ item.detail }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dash-grid">
+                <div class="glass panel">
+                  <div class="panel-head" style="margin-bottom:8px">
+                    <h3 class="font-serif">心愿榜</h3>
+                    <span class="tag">被收藏最多</span>
+                  </div>
+                  <div v-if="overview.longing_board.length">
+                    <div v-for="(row, i) in overview.longing_board" :key="row.id" class="longing-row">
+                      <div>
+                        <span :class="['tone-dot', row.tone]"></span>
+                        <strong>{{ row.name }}</strong>
+                        <span style="font-size:11px;color:var(--eyebrow);margin-left:6px">{{ row.tag }}</span>
+                      </div>
+                      <span class="longing-score">{{ row.score }}</span>
+                    </div>
+                  </div>
+                  <p v-else class="empty">还没有会员心愿，引导 App 端收藏香氛</p>
+                </div>
+
+                <div class="glass panel">
+                  <div class="panel-head" style="margin-bottom:8px">
+                    <h3 class="font-serif">最新香评</h3>
+                    <span class="tag muted">Whispers</span>
+                  </div>
+                  <div v-if="overview.recent_whispers.length">
+                    <div v-for="w in overview.recent_whispers" :key="w.voiced_at + w.alias" class="whisper-card">
+                      <p class="whisper-meta">{{ w.fragrance }} · {{ w.alias }} · {{ w.stars }}★ · {{ w.spec }}</p>
+                      <p class="whisper-body">{{ w.body }}</p>
+                    </div>
+                  </div>
+                  <p v-else class="empty">暂无香评，可在商品详情页引导会员留言</p>
+                </div>
+              </div>
+
+              <div class="glass panel" style="margin-top:16px" v-if="overview.recent_orders.length">
+                <div class="panel-head" style="margin-bottom:8px">
+                  <h3 class="font-serif">最近香单</h3>
+                  <button class="btn-sm outline" @click="switchPage('orders')">查看全部</button>
+                </div>
+                <div class="mini-list">
+                  <div v-for="o in overview.recent_orders" :key="o.id" class="mini-order">
+                    <span>{{ o.fragrance_title }} · {{ o.member_name || '访客' }}</span>
+                    <span class="tag">{{ o.phase }}</span>
+                  </div>
+                </div>
+              </div>
+            </template>
+            <div v-else class="loading">调香台感应中…</div>
+          </section>
+
+          <!-- Fragrances -->
+          <section v-if="page === 'fragrances'">
+            <header class="page-head">
+              <p class="eyebrow">CATALOG</p>
+              <h1 class="font-serif">香氛管理</h1>
+            </header>
+            <div class="glass panel">
+              <div class="panel-head">
+                <h3 class="font-serif">全部香氛</h3>
+                <button class="btn-sm" @click="openFragranceForm()">+ 新增香氛</button>
+              </div>
+              <table v-if="fragrances.length">
+                <thead>
+                  <tr>
+                    <th>品牌 / 名称</th>
+                    <th>香调</th>
+                    <th>规格</th>
+                    <th>价格</th>
+                    <th>标记</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="f in fragrances" :key="f.id">
+                    <td class="cell-product">
+                      <div class="product-cell">
+                        <img v-if="f.image" :src="f.image" class="table-thumb" alt="" />
+                        <div class="product-meta">
+                          <div class="product-title-row">
+                            <span :class="['tone-dot', f.tone]"></span>
+                            <strong>{{ f.name }}</strong>
+                          </div>
+                          <span class="brand">{{ f.brand }}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{{ f.tag }}</td>
+                    <td>{{ f.ml }}</td>
+                    <td class="font-serif">{{ f.price }}</td>
+                    <td>
+                      <div class="tag-row">
+                        <span v-if="f.is_editors_pick" class="tag">编辑精选</span>
+                        <span v-if="f.is_fresh_arrival" class="tag gold">新近抵达</span>
+                        <span v-if="f.is_limited" class="tag muted">限时</span>
+                      </div>
+                    </td>
+                    <td class="actions">
+                      <div class="action-group">
+                        <button class="link-btn" @click="openFragranceForm(f)">编辑</button>
+                        <button class="link-btn" style="color:#b98586" @click="removeFragrance(f)">删除</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-else class="empty">暂无香氛，点击上方新增</p>
+            </div>
+          </section>
+
+          <!-- Scent notes -->
+          <section v-if="page === 'notes'">
+            <header class="page-head">
+              <p class="eyebrow">SCENT MAP</p>
+              <h1 class="font-serif">香调分类</h1>
+            </header>
+            <div class="glass panel">
+              <div class="panel-head">
+                <h3 class="font-serif">气味性格标签</h3>
+                <button class="btn-sm" @click="openNoteForm()">+ 新增香调</button>
+              </div>
+              <table v-if="scentNotes.length">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>名称</th>
+                    <th>关联香氛</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="n in scentNotes" :key="n.id">
+                    <td>{{ n.id }}</td>
+                    <td><strong>{{ n.label }}</strong></td>
+                    <td>{{ noteUsageCount(n.id) }} 款</td>
+                    <td class="actions">
+                      <div class="action-group">
+                        <button class="link-btn" @click="openNoteForm(n)">编辑</button>
+                        <button class="link-btn" style="color:#b98586" @click="removeNote(n)">删除</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-else class="empty">暂无香调分类</p>
+            </div>
+          </section>
+
+          <!-- Orders -->
+          <section v-if="page === 'orders'">
+            <header class="page-head">
+              <p class="eyebrow">ORDERS</p>
+              <h1 class="font-serif">订单履约</h1>
+            </header>
+            <div class="glass panel">
+              <table v-if="orders.length">
+                <thead>
+                  <tr>
+                    <th>订单号</th>
+                    <th>会员</th>
+                    <th>香氛</th>
+                    <th>金额</th>
+                    <th>状态</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="o in orders" :key="o.id">
+                    <td style="font-size:12px">{{ o.id }}</td>
+                    <td>{{ o.member_name || '—' }}</td>
+                    <td>{{ o.fragrance_title }} · {{ o.volume_label }}</td>
+                    <td class="font-serif">{{ o.paid_label }}</td>
+                    <td><span class="tag">{{ o.phase }}</span></td>
+                    <td class="actions">
+                      <div class="action-group">
+                        <button v-if="o.phase === '待付款'" class="btn-sm outline" @click="setPhase(o, '待发货')">确认付款</button>
+                        <button v-if="o.phase === '待发货'" class="btn-sm" @click="setPhase(o, '待收货')">发货</button>
+                        <button v-if="o.phase === '待收货' || o.phase === '已发货'" class="btn-sm outline" @click="setPhase(o, '已完成')">完成</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-else class="empty">暂无订单</p>
+            </div>
+          </section>
+
+          <!-- Members -->
+          <section v-if="page === 'members'">
+            <header class="page-head">
+              <p class="eyebrow">SCENT ARCHIVES</p>
+              <h1 class="font-serif">香气档案室</h1>
+            </header>
+            <p style="font-size:13px;color:var(--muted);margin:-12px 0 16px;letter-spacing:0.06em">
+              为会员记试香、馈赠香氛卡，或在顾问复核时启用「香气休眠」（非通用冻结）。
+            </p>
+            <div class="glass panel">
+              <table v-if="members.length">
+                <thead>
+                  <tr>
+                    <th>头像</th>
+                    <th>用户名</th>
+                    <th>昵称</th>
+                    <th>香氛卡</th>
+                    <th>试香</th>
+                    <th>注册</th>
+                    <th>状态</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="m in members" :key="m.id">
+                    <td>
+                      <img v-if="m.avatar_url" :src="m.avatar_url" class="member-avatar" alt="" />
+                      <span v-else class="member-avatar member-avatar-empty">—</span>
+                    </td>
+                    <td>{{ m.username }}</td>
+                    <td>{{ m.display_name }}</td>
+                    <td class="font-serif">¥{{ ((m.wallet_cents || 0) / 100).toFixed(0) }}</td>
+                    <td>{{ m.trial_count }}</td>
+                    <td style="font-size:12px;color:var(--muted)">{{ m.joined_at }}</td>
+                    <td>
+                      <span :class="['tag', m.frozen ? 'muted' : 'gold']">{{ memberStatusLabel(m) }}</span>
+                    </td>
+                    <td class="actions">
+                      <div class="action-group">
+                        <button class="link-btn" @click="openGiftCard(m)">馈赠香氛卡</button>
+                        <button class="link-btn" @click="grantTrial(m)">记试香</button>
+                        <button v-if="!m.frozen" class="link-btn" style="color:#b98586" @click="toggleSlumber(m, true)">香气休眠</button>
+                        <button v-else class="link-btn" @click="toggleSlumber(m, false)">唤醒档案</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-else class="empty">暂无香气档案</p>
+            </div>
+          </section>
+
+          <!-- Perks -->
+          <section v-if="page === 'perks'">
+            <header class="page-head">
+              <p class="eyebrow">PERKS</p>
+              <h1 class="font-serif">礼遇券管理</h1>
+            </header>
+            <div class="glass panel">
+              <div class="panel-head">
+                <h3 class="font-serif">全部礼遇券</h3>
+                <button class="btn-sm" @click="openPerkForm()">+ 新增礼遇</button>
+              </div>
+              <table v-if="perks.length">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>名称</th>
+                    <th>面额</th>
+                    <th>门槛</th>
+                    <th>有效期</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="p in perks" :key="p.id">
+                    <td>{{ p.id }}</td>
+                    <td>{{ p.label }}</td>
+                    <td class="font-serif">¥{{ (p.amount_cents / 100).toFixed(0) }}</td>
+                    <td>满 ¥{{ (p.min_spend_cents / 100).toFixed(0) }}</td>
+                    <td>{{ p.valid_until }}</td>
+                    <td class="actions">
+                      <div class="action-group">
+                        <button class="link-btn" @click="openPerkForm(p)">编辑</button>
+                        <button class="link-btn" style="color:#b98586" @click="removePerk(p)">删除</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-else class="empty">暂无礼遇券</p>
+            </div>
+          </section>
+
+          <!-- After-sales -->
+          <section v-if="page === 'after-sales'">
+            <header class="page-head">
+              <p class="eyebrow">CARE</p>
+              <h1 class="font-serif">售后工单</h1>
+            </header>
+            <div class="glass panel">
+              <table v-if="afterSales.length">
+                <thead>
+                  <tr>
+                    <th>会员</th>
+                    <th>订单</th>
+                    <th>商品</th>
+                    <th>原因</th>
+                    <th>状态</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="a in afterSales" :key="a.id">
+                    <td>{{ a.member_name || a.member_username }}</td>
+                    <td style="font-size:12px">{{ a.order_ref }}</td>
+                    <td>{{ a.item_title }}</td>
+                    <td style="max-width:180px">{{ a.reason }}</td>
+                    <td><span class="tag">{{ a.phase }}</span></td>
+                    <td class="actions">
+                      <div class="action-group">
+                        <button class="link-btn" @click="openAfterSale(a)">处理</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-else class="empty">暂无售后申请</p>
+            </div>
+          </section>
+
+          <!-- Showcase -->
+          <section v-if="page === 'showcase'">
+            <header class="page-head">
+              <p class="eyebrow">SHOWCASE</p>
+              <h1 class="font-serif">首页策展</h1>
+            </header>
+            <div class="glass panel" v-if="showcaseLayout">
+              <div class="form-grid">
+                <div class="full">
+                  <label>今日香气 · 标题</label>
+                  <input v-model="showcaseLayout.featured.title" />
+                </div>
+                <div class="full">
+                  <label>副文案</label>
+                  <input v-model="showcaseLayout.featured.desc" />
+                </div>
+                <div>
+                  <label>今日香气 · 关联香氛 ID</label>
+                  <input v-model.number="showcaseLayout.featured.fragrance_id" type="number" placeholder="1001" />
+                </div>
+                <div class="full" v-if="fragranceById(showcaseLayout.featured.fragrance_id)?.image">
+                  <label>主图预览（来自香氛图片）</label>
+                  <img :src="fragranceById(showcaseLayout.featured.fragrance_id).image" class="img-preview lg" alt="" />
+                </div>
+                <div>
+                  <label>编辑精选 ID（逗号分隔，自动同步香氛「编辑精选」标记）</label>
+                  <input v-model="editorIdsStr" />
+                </div>
+                <div>
+                  <label>新近抵达 ID（逗号分隔，自动同步香氛「新近抵达」标记）</label>
+                  <input v-model="arrivalIdsStr" />
+                </div>
+                <div class="full" v-if="idsFromStr(editorIdsStr).length">
+                  <label>编辑精选预览</label>
+                  <div class="thumb-row">
+                    <div v-for="id in idsFromStr(editorIdsStr)" :key="'e' + id" class="thumb-cell">
+                      <img v-if="fragranceById(id)?.image" :src="fragranceById(id).image" alt="" />
+                      <span>#{{ id }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="full" v-if="idsFromStr(arrivalIdsStr).length">
+                  <label>新近抵达预览</label>
+                  <div class="thumb-row">
+                    <div v-for="id in idsFromStr(arrivalIdsStr)" :key="'a' + id" class="thumb-cell">
+                      <img v-if="fragranceById(id)?.image" :src="fragranceById(id).image" alt="" />
+                      <span>#{{ id }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-actions">
+                <button class="btn-sm" @click="saveShowcase">保存策展</button>
+              </div>
+            </div>
+            <div v-else class="loading">加载中…</div>
+          </section>
+
+          <!-- Subscription -->
+          <section v-if="page === 'subscription'">
+            <header class="page-head">
+              <p class="eyebrow">TRIAL PLAN</p>
+              <h1 class="font-serif">试香订阅</h1>
+            </header>
+            <div class="glass panel" v-if="subscriptionPlan">
+              <div class="form-grid">
+                <div class="full">
+                  <label>当月主题</label>
+                  <input v-model="subscriptionPlan.current_theme" placeholder="六月主题：雾粉玫瑰" />
+                </div>
+                <div class="full">
+                  <label>下月预告</label>
+                  <input v-model="subscriptionPlan.next_preview" placeholder="七月预告：冷檀与白茶" />
+                </div>
+                <div class="full">
+                  <label>偏好提示</label>
+                  <input v-model="subscriptionPlan.preference_hint" placeholder="偏好设置：低甜度 / 高留香" />
+                </div>
+                <div>
+                  <label>App 展示</label>
+                  <select v-model="subscriptionPlan.enabled">
+                    <option :value="true">启用</option>
+                    <option :value="false">暂停</option>
+                  </select>
+                </div>
+              </div>
+              <div class="modal-actions">
+                <button class="btn-sm" @click="saveSubscriptionPlan">保存订阅</button>
+              </div>
+            </div>
+            <div v-else class="loading">加载中…</div>
+          </section>
+
+          <!-- Advisor -->
+          <section v-if="page === 'advisor'">
+            <header class="page-head">
+              <p class="eyebrow">ADVISOR</p>
+              <h1 class="font-serif">专属顾问</h1>
+            </header>
+            <div class="glass panel" v-if="advisorPlan">
+              <div class="form-grid">
+                <div class="full">
+                  <label>预约时段文案</label>
+                  <input v-model="advisorPlan.booking_slot" placeholder="预约视频试香：本周五 19:30" />
+                </div>
+                <div class="full">
+                  <label>顶部建议（每行一条）</label>
+                  <textarea v-model="advisorTipsStr" rows="5" placeholder="今日建议：晚宴可选暮玫瑰淡香精"></textarea>
+                </div>
+              </div>
+              <div class="modal-actions">
+                <button class="btn-sm" @click="saveAdvisorPlanForm">保存顾问</button>
+              </div>
+            </div>
+            <div v-else class="loading">加载中…</div>
+          </section>
+        </main>
+      </div>
+
+      <!-- After-sale modal -->
+      <div v-if="afterSaleModal" class="overlay" @click.self="afterSaleModal = false">
+        <div class="modal glass">
+          <h3 class="font-serif">处理售后 #{{ afterSaleForm.id }}</h3>
+          <div class="form-grid">
+            <div class="full"><label>会员原因</label><textarea readonly v-model="afterSaleForm.reason"></textarea></div>
+            <div class="full"><label>Studio 回复</label><textarea v-model="afterSaleForm.studio_reply" placeholder="填写处理说明"></textarea></div>
+            <div>
+              <label>状态</label>
+              <select v-model="afterSaleForm.phase">
+                <option value="处理中">处理中</option>
+                <option value="已完成">已完成</option>
+                <option value="已驳回">已驳回</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-sm outline" @click="afterSaleModal = false">取消</button>
+            <button class="btn-sm" @click="saveAfterSale">保存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Perk modal -->
+      <div v-if="perkModal" class="overlay" @click.self="perkModal = false">
+        <div class="modal glass">
+          <h3 class="font-serif">{{ perkForm.id ? '编辑礼遇' : '新增礼遇' }}</h3>
+          <div class="form-grid">
+            <div><label>ID</label><input v-model="perkForm.id" :disabled="!!perkForm._edit" placeholder="p4" /></div>
+            <div><label>名称</label><input v-model="perkForm.label" /></div>
+            <div><label>面额（元）</label><input v-model.number="perkForm.amount_yuan" type="number" /></div>
+            <div><label>门槛（元）</label><input v-model.number="perkForm.threshold_yuan" type="number" /></div>
+            <div class="full"><label>有效期</label><input v-model="perkForm.valid_until" placeholder="2026-12-31" /></div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-sm outline" @click="perkModal = false">取消</button>
+            <button class="btn-sm" @click="savePerk">保存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gift card modal -->
+      <div v-if="giftModal" class="overlay" @click.self="giftModal = false">
+        <div class="modal glass">
+          <h3 class="font-serif">馈赠香氛卡</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:16px">
+            为 <strong>{{ giftForm.display_name }}</strong> 增加余额，App 端香氛卡即时到账。
+          </p>
+          <div class="form-grid">
+            <div class="full" style="display:flex;gap:8px;flex-wrap:wrap">
+              <button
+                v-for="preset in [50, 120, 200, 500]"
+                :key="preset"
+                type="button"
+                class="btn-sm outline"
+                @click="giftForm.amount = preset"
+              >¥{{ preset }}</button>
+            </div>
+            <div class="full">
+              <label>金额（元）</label>
+              <input v-model.number="giftForm.amount" type="number" min="1" />
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-sm outline" @click="giftModal = false">取消</button>
+            <button class="btn-sm" @click="submitGiftCard">确认馈赠</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fragrance modal -->
+      <div v-if="fragModal" class="overlay" @click.self="fragModal = false">
+        <div class="modal glass">
+          <h3 class="font-serif">{{ fragForm.id ? '编辑香氛' : '新增香氛' }}</h3>
+          <div class="form-grid">
+            <div><label>品牌</label><input v-model="fragForm.brand" /></div>
+            <div><label>名称</label><input v-model="fragForm.title" /></div>
+            <div class="full"><label>香调线</label><input v-model="fragForm.note_line" placeholder="玫瑰 · 麝香 · 雪松" /></div>
+            <div class="full"><label>故事</label><textarea v-model="fragForm.story"></textarea></div>
+            <div class="full">
+              <label>商品图片 URL</label>
+              <input v-model="fragForm.image_url" placeholder="https://..." />
+            </div>
+            <div class="full" v-if="fragForm.image_url">
+              <label>图片预览</label>
+              <img :src="fragForm.image_url" class="img-preview lg" alt="" />
+            </div>
+            <div><label>规格</label><input v-model="fragForm.volume" placeholder="50ml" /></div>
+            <div><label>价格（元）</label><input v-model.number="fragForm.price_yuan" type="number" /></div>
+            <div><label>香调标签</label><input v-model="fragForm.note_tag" /></div>
+            <div>
+              <label>气味分类</label>
+              <select v-model.number="fragForm.note_id">
+                <option :value="null">未分类</option>
+                <option v-for="n in scentNotes" :key="n.id" :value="n.id">{{ n.label }}</option>
+              </select>
+            </div>
+            <div>
+              <label>瓶身色调</label>
+              <select v-model="fragForm.bottle_tone">
+                <option value="rose">Rose 玫瑰</option>
+                <option value="gold">Gold 香槟</option>
+              </select>
+            </div>
+            <div><label>角标</label><input v-model="fragForm.badge" placeholder="编辑精选" /></div>
+            <div>
+              <label>标记</label>
+              <select v-model="fragForm.flags">
+                <option value="">无</option>
+                <option value="editor">编辑精选</option>
+                <option value="arrival">新近抵达</option>
+                <option value="limited">限时</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-sm outline" @click="fragModal = false">取消</button>
+            <button class="btn-sm" @click="saveFragrance">保存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Note modal -->
+      <div v-if="noteModal" class="overlay" @click.self="noteModal = false">
+        <div class="modal glass">
+          <h3 class="font-serif">{{ noteForm.id ? '编辑香调' : '新增香调' }}</h3>
+          <div class="form-grid">
+            <div class="full">
+              <label>香调名称</label>
+              <input v-model="noteForm.label" placeholder="玫瑰麝香" />
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-sm outline" @click="noteModal = false">取消</button>
+            <button class="btn-sm" @click="saveNote">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, computed, watch, onMounted } = Vue;
+    const API = '/v1/studio';
+    const TOKEN_KEY = 'scentist_studio_token';
+
+    createApp({
+      setup() {
+        const token = ref(localStorage.getItem(TOKEN_KEY) || '');
+        const operator = ref(null);
+        const loading = ref(false);
+        const error = ref('');
+        const page = ref('overview');
+        const loginForm = ref({ username: 'admin', password: '' });
+
+        const overview = ref(null);
+        const fragrances = ref([]);
+        const scentNotes = ref([]);
+        const orders = ref([]);
+        const members = ref([]);
+        const perks = ref([]);
+        const afterSales = ref([]);
+        const showcaseLayout = ref(null);
+        const subscriptionPlan = ref(null);
+        const advisorPlan = ref(null);
+        const advisorTipsStr = ref('');
+        const editorIdsStr = ref('');
+        const arrivalIdsStr = ref('');
+
+        const fragModal = ref(false);
+        const fragForm = ref({});
+        const noteModal = ref(false);
+        const noteForm = ref({});
+        const perkModal = ref(false);
+        const perkForm = ref({});
+        const afterSaleModal = ref(false);
+        const afterSaleForm = ref({});
+        const giftModal = ref(false);
+        const giftForm = ref({ id: null, display_name: '', amount: 120 });
+
+        const navItems = [
+          { id: 'overview', label: '总览', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>' },
+          { id: 'fragrances', label: '香氛', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v6"/><path d="M8 8h8l-1 14H9L8 8z"/></svg>' },
+          { id: 'notes', label: '香调', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
+          { id: 'orders', label: '订单', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>' },
+          { id: 'after-sales', label: '售后', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12a9 9 0 1 0 9-9"/><polyline points="3 3 3 12 12 12"/></svg>' },
+          { id: 'members', label: '档案', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>' },
+          { id: 'perks', label: '礼遇', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12v8H4v-8"/><path d="M22 7H2v5h20V7Z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7Z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z"/></svg>' },
+          { id: 'showcase', label: '策展', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' },
+          { id: 'subscription', label: '订阅', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' },
+          { id: 'advisor', label: '顾问', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' }
+        ];
+
+        async function api(path, opts = {}) {
+          const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+          if (token.value) headers.Authorization = `Bearer ${token.value}`;
+          const res = await fetch(API + path, { ...opts, headers });
+          const json = await res.json();
+          if (!json.ok) throw new Error(json.error || '请求失败');
+          return json.data;
+        }
+
+        async function doLogin() {
+          error.value = '';
+          loading.value = true;
+          try {
+            const data = await api('/sign-in', {
+              method: 'POST',
+              body: JSON.stringify(loginForm.value)
+            });
+            token.value = data.token;
+            operator.value = data.operator;
+            localStorage.setItem(TOKEN_KEY, data.token);
+            await loadPage();
+          } catch (e) {
+            error.value = e.message;
+          } finally {
+            loading.value = false;
+          }
+        }
+
+        function logout() {
+          token.value = '';
+          operator.value = null;
+          localStorage.removeItem(TOKEN_KEY);
+        }
+
+        async function loadOverview() {
+          overview.value = await api('/overview');
+        }
+
+        async function loadFragrances() {
+          fragrances.value = await api('/fragrances');
+          scentNotes.value = await api('/notes');
+        }
+
+        async function loadNotes() {
+          scentNotes.value = await api('/notes');
+          fragrances.value = await api('/fragrances');
+        }
+
+        async function loadOrders() {
+          orders.value = await api('/orders');
+        }
+
+        async function loadMembers() {
+          members.value = await api('/members');
+        }
+
+        async function loadPerks() {
+          perks.value = await api('/perks');
+        }
+
+        async function loadAfterSales() {
+          afterSales.value = await api('/after-sales');
+        }
+
+        async function loadShowcase() {
+          const data = await api('/showcase');
+          showcaseLayout.value = data.layout;
+          editorIdsStr.value = (data.layout.editor_ids || []).join(', ');
+          arrivalIdsStr.value = (data.layout.arrival_ids || []).join(', ');
+          fragrances.value = await api('/fragrances');
+        }
+
+        function idsFromStr(str) {
+          return String(str || '')
+            .split(',')
+            .map((s) => parseInt(s.trim(), 10))
+            .filter((n) => !isNaN(n));
+        }
+
+        function fragranceById(id) {
+          return fragrances.value.find((f) => f.id === Number(id));
+        }
+
+        async function loadSubscriptionPlan() {
+          subscriptionPlan.value = await api('/subscription');
+        }
+
+        async function loadAdvisorPlan() {
+          advisorPlan.value = await api('/advisor');
+          advisorTipsStr.value = (advisorPlan.value.tips || []).join('\n');
+        }
+
+        async function loadPage() {
+          try {
+            if (page.value === 'overview') await loadOverview();
+            else if (page.value === 'fragrances') await loadFragrances();
+            else if (page.value === 'notes') await loadNotes();
+            else if (page.value === 'orders') await loadOrders();
+            else if (page.value === 'members') await loadMembers();
+            else if (page.value === 'perks') await loadPerks();
+            else if (page.value === 'after-sales') await loadAfterSales();
+            else if (page.value === 'showcase') await loadShowcase();
+            else if (page.value === 'subscription') await loadSubscriptionPlan();
+            else if (page.value === 'advisor') await loadAdvisorPlan();
+          } catch (e) {
+            if (e.message.includes('过期') || e.message.includes('未登录')) logout();
+            else console.error(e);
+          }
+        }
+
+        function switchPage(id) {
+          page.value = id;
+          loadPage();
+        }
+
+        function goCuratorTask(targetPage) {
+          if (targetPage) switchPage(targetPage);
+        }
+
+        function memberStatusLabel(m) {
+          if (m.frozen) return '香气休眠';
+          if ((m.trial_count || 0) > 0) return '试香活跃';
+          return '档案就绪';
+        }
+
+        function noteUsageCount(noteId) {
+          return fragrances.value.filter((f) => Number(f.note_id) === Number(noteId)).length;
+        }
+
+        function openNoteForm(n) {
+          noteForm.value = n ? { id: n.id, label: n.label } : { label: '' };
+          noteModal.value = true;
+        }
+
+        async function saveNote() {
+          await api('/notes', { method: 'POST', body: JSON.stringify(noteForm.value) });
+          noteModal.value = false;
+          await loadNotes();
+        }
+
+        async function removeNote(n) {
+          if (!confirm(`确定删除香调「${n.label}」？`)) return;
+          try {
+            await api('/notes/' + n.id, { method: 'DELETE' });
+            await loadNotes();
+          } catch (e) {
+            alert(e.message);
+          }
+        }
+
+        function openFragranceForm(f) {
+          if (f) {
+            let flags = '';
+            if (f.is_editors_pick) flags = 'editor';
+            else if (f.is_fresh_arrival) flags = 'arrival';
+            else if (f.is_limited) flags = 'limited';
+            fragForm.value = {
+              id: f.id,
+              brand: f.brand,
+              title: f.name,
+              note_line: f.note,
+              story: f.desc,
+              volume: f.ml,
+              price_yuan: f.price_cents / 100,
+              note_tag: f.tag,
+              bottle_tone: f.tone,
+              badge: f.badge,
+              image_url: f.image || '',
+              note_id: f.note_id || scentNotes.value.find((n) => n.label === f.tag)?.id || null,
+              flags
+            };
+          } else {
+            fragForm.value = {
+              brand: '香学家臻选', title: '', note_line: '', story: '',
+              volume: '50ml', price_yuan: 0, note_tag: '', bottle_tone: 'rose', badge: '', image_url: '', note_id: null, flags: ''
+            };
+          }
+          if (!scentNotes.value.length) loadNotes();
+          fragModal.value = true;
+        }
+
+        async function saveFragrance() {
+          const f = fragForm.value;
+          const body = {
+            id: f.id,
+            brand: f.brand,
+            title: f.title,
+            note: f.note_line,
+            desc: f.story,
+            ml: f.volume,
+            price_cents: Math.round((f.price_yuan || 0) * 100),
+            tag: f.note_tag,
+            tone: f.bottle_tone,
+            badge: f.badge,
+            image_url: f.image_url,
+            note_id: f.note_id,
+            is_editors_pick: f.flags === 'editor',
+            is_fresh_arrival: f.flags === 'arrival',
+            is_limited: f.flags === 'limited'
+          };
+          await api('/fragrances', { method: 'POST', body: JSON.stringify(body) });
+          fragModal.value = false;
+          await loadFragrances();
+        }
+
+        async function removeFragrance(f) {
+          if (!confirm(`确定删除「${f.name}」？`)) return;
+          await api('/fragrances/' + f.id, { method: 'DELETE' });
+          await loadFragrances();
+        }
+
+        async function setPhase(o, phase) {
+          await api('/orders/' + o.id, { method: 'PATCH', body: JSON.stringify({ phase }) });
+          await loadOrders();
+        }
+
+        async function saveShowcase() {
+          const layout = {
+            ...showcaseLayout.value,
+            editor_ids: editorIdsStr.value.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n)),
+            arrival_ids: arrivalIdsStr.value.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n))
+          };
+          await api('/showcase', { method: 'PUT', body: JSON.stringify(layout) });
+          alert('策展已保存');
+        }
+
+        async function saveSubscriptionPlan() {
+          await api('/subscription', { method: 'PUT', body: JSON.stringify(subscriptionPlan.value) });
+          alert('试香订阅已保存');
+          await loadSubscriptionPlan();
+        }
+
+        async function saveAdvisorPlanForm() {
+          await api('/advisor', {
+            method: 'PUT',
+            body: JSON.stringify({
+              booking_slot: advisorPlan.value.booking_slot,
+              tips: advisorTipsStr.value
+            })
+          });
+          alert('顾问内容已保存');
+          await loadAdvisorPlan();
+        }
+
+        function openGiftCard(m) {
+          giftForm.value = { id: m.id, display_name: m.display_name, amount: 120 };
+          giftModal.value = true;
+        }
+
+        async function submitGiftCard() {
+          const { id, amount } = giftForm.value;
+          if (!amount || amount <= 0) return alert('请输入有效金额');
+          await api(`/members/${id}/recharge`, {
+            method: 'POST',
+            body: JSON.stringify({ amount: parseFloat(amount) })
+          });
+          giftModal.value = false;
+          alert('香氛卡已馈赠');
+          await loadMembers();
+          if (page.value === 'overview') await loadOverview();
+        }
+
+        async function grantTrial(m) {
+          const sessions = prompt(`为「${m.display_name}」记入几次试香？`, '1');
+          if (!sessions) return;
+          await api(`/members/${m.id}/trial`, {
+            method: 'POST',
+            body: JSON.stringify({ sessions: parseInt(sessions, 10) || 1 })
+          });
+          alert('已写入试香档案');
+          await loadMembers();
+          if (page.value === 'overview') await loadOverview();
+        }
+
+        async function toggleSlumber(m, slumber) {
+          let reason = '';
+          if (slumber) {
+            reason = prompt('香气休眠原因（将展示给会员）', '顾问复核中，暂不可下单');
+            if (!reason) return;
+          }
+          await api(`/members/${m.id}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ frozen: slumber, reason })
+          });
+          await loadMembers();
+          if (page.value === 'overview') await loadOverview();
+        }
+
+        function openPerkForm(p) {
+          if (p) {
+            perkForm.value = {
+              _edit: true,
+              id: p.id,
+              label: p.label,
+              amount_yuan: p.amount_cents / 100,
+              threshold_yuan: p.min_spend_cents / 100,
+              valid_until: p.valid_until
+            };
+          } else {
+            perkForm.value = { id: '', label: '', amount_yuan: 50, threshold_yuan: 299, valid_until: '2026-12-31' };
+          }
+          perkModal.value = true;
+        }
+
+        async function savePerk() {
+          const f = perkForm.value;
+          await api('/perks', {
+            method: 'POST',
+            body: JSON.stringify({
+              id: f.id || undefined,
+              label: f.label,
+              amount_yuan: f.amount_yuan,
+              threshold_yuan: f.threshold_yuan,
+              valid_until: f.valid_until
+            })
+          });
+          perkModal.value = false;
+          await loadPerks();
+        }
+
+        async function removePerk(p) {
+          if (!confirm(`确定删除「${p.label}」？`)) return;
+          await api('/perks/' + p.id, { method: 'DELETE' });
+          await loadPerks();
+        }
+
+        function openAfterSale(a) {
+          afterSaleForm.value = { ...a };
+          afterSaleModal.value = true;
+        }
+
+        async function saveAfterSale() {
+          const f = afterSaleForm.value;
+          await api('/after-sales/' + f.id, {
+            method: 'PATCH',
+            body: JSON.stringify({ phase: f.phase, studio_reply: f.studio_reply })
+          });
+          afterSaleModal.value = false;
+          await loadAfterSales();
+        }
+
+        onMounted(() => {
+          if (token.value) loadPage();
+        });
+
+        return {
+          token, operator, loading, error, page, loginForm, navItems,
+          overview, fragrances, scentNotes, orders, members, perks, afterSales, showcaseLayout,
+          subscriptionPlan, advisorPlan, advisorTipsStr,
+          editorIdsStr, arrivalIdsStr, fragModal, fragForm, noteModal, noteForm, perkModal, perkForm,
+          afterSaleModal, afterSaleForm, giftModal, giftForm,
+          doLogin, logout, switchPage, goCuratorTask, memberStatusLabel,
+          openFragranceForm, saveFragrance, removeFragrance, setPhase, saveShowcase,
+          openNoteForm, saveNote, removeNote, noteUsageCount,
+          saveSubscriptionPlan, saveAdvisorPlanForm,
+          idsFromStr, fragranceById,
+          openGiftCard, submitGiftCard, grantTrial, toggleSlumber,
+          openPerkForm, savePerk, removePerk, openAfterSale, saveAfterSale
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

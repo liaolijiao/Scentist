@@ -1,0 +1,20 @@
+{
+  "name": "scentist-server",
+  "version": "1.0.0",
+  "description": "Scentist (香学家) API & Studio console — by 奈奈",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "dev": "node src/main.js",
+    "reset-db": "RESET_DB=1 node src/main.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.1.1"
+  },
+  "author": "奈奈",
+  "license": "ISC"
+}
